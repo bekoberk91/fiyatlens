@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="116" fill="#0F1715"/>
+  <rect x="64" y="64" width="384" height="384" rx="76" stroke="#1F9D7A" stroke-width="18" stroke-opacity="0.35"/>
+  <!-- Optical viewfinder corners -->
+  <path d="M128 192V156C128 140.536 140.536 128 156 128H192" stroke="#F6F7F5" stroke-width="22" stroke-linecap="round"/>
+  <path d="M320 128H356C371.464 128 384 140.536 384 156V192" stroke="#F6F7F5" stroke-width="22" stroke-linecap="round"/>
+  <path d="M384 320V356C384 371.464 371.464 384 356 384H320" stroke="#F6F7F5" stroke-width="22" stroke-linecap="round"/>
+  <path d="M192 384H156C140.536 384 128 371.464 128 356V320" stroke="#F6F7F5" stroke-width="22" stroke-linecap="round"/>
+  <!-- Lens ring -->
+  <circle cx="256" cy="256" r="78" fill="#0D7A5F" fill-opacity="0.2" stroke="#22B58D" stroke-width="20"/>
+  <!-- Price tag / Lira mark stylized -->
+  <path d="M242 216V294C266 294 282 283 286 266M224 246L272 232M224 266L272 252" stroke="#F6F7F5" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,21 @@
+{
+  "name": "FiyatLens — Fotoğraftan Fiyat Bul",
+  "short_name": "FiyatLens",
+  "description": "Mağazada gördüğünüz ürünün fotoğrafını çekin veya barkodunu okutun, internetteki en uygun Türkiye fiyatlarını anında karşılaştırın.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0F1715",
+  "theme_color": "#0D7A5F",
+  "lang": "tr",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["shopping", "utilities"]
+}

@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D7A5F" />
+  <meta name="description" content="FiyatLens: Mağazada gördüğünüz ürünün fotoğrafını çekin veya barkodunu okutun, Türkiye'deki en uygun online fiyatları anında karşılaştırın." />
+  <title>FiyatLens — Fotoğraftan Fiyat Araştırma</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Üst Başlık -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="#tara" class="brand" id="brand-home" aria-label="FiyatLens Ana Sayfa">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none">
+              <path d="M5 10V7.5A2.5 2.5 0 0 1 7.5 5H10M18 5h2.5A2.5 2.5 0 0 1 23 7.5V10M23 18v2.5a2.5 2.5 0 0 1-2.5 2.5H18M10 23H7.5A2.5 2.5 0 0 1 5 20.5V18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M12.2 9.5v9c2.5 0 4.3-1.2 4.8-3.1M10.2 13l5.2-1.5M10.2 15.6l5.2-1.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>FiyatLens</strong>
+          </span>
+        </a>
+
+        <!-- Masaüstü Sekme Menüsü -->
+        <nav class="desktop-nav" aria-label="Ana menü">
+          <button type="button" class="nav-pill active" data-tab="tara" id="dnav-tara">Tara</button>
+          <button type="button" class="nav-pill" data-tab="gecmis" id="dnav-gecmis">Geçmiş <span class="nav-count" id="dcount-gecmis" hidden>0</span></button>
+          <button type="button" class="nav-pill" data-tab="favoriler" id="dnav-favoriler">Favoriler <span class="nav-count" id="dcount-favoriler" hidden>0</span></button>
+          <button type="button" class="nav-pill" data-tab="ayarlar" id="dnav-ayarlar">Ayarlar</button>
+        </nav>
+
+        <div class="topbar-actions">
+          <span class="status-chip" id="mode-status-chip" title="Arama motoru durumu">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="mode-status-label">Demo Modu</span>
+          </span>
+          <button type="button" class="icon-btn" id="theme-toggle" aria-label="Tema değiştir" title="Tema değiştir">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- ==================== SEKME 1: TARA ==================== -->
+      <section class="tab-panel active" id="panel-tara" aria-label="Kamera ve Ürün Tarama">
+        <div class="scan-hero">
+          <div class="hero-copy">
+            <h1>Fotoğrafını çek, en uygun fiyatı gör</h1>
+            <p>Mağazada gördüğün saat, kulaklık, ayakkabı veya herhangi bir ürünü kameraya göster ya da barkodunu okut.</p>
+          </div>
+
+          <!-- Optik Vizör / Kamera Kartı -->
+          <div class="scanner-frame" id="scanner-frame">
+            <video id="camera-video" autoplay playsinline muted></video>
+            <img id="captured-preview" alt="Çekilen ürün fotoğrafı" hidden />
+
+            <!-- Optik Köşeler -->
+            <div class="viewfinder-overlay" id="viewfinder-overlay" aria-hidden="true">
+              <div class="reticle" id="reticle">
+                <span class="corner tl"></span>
+                <span class="corner tr"></span>
+                <span class="corner bl"></span>
+                <span class="corner br"></span>
+                <div class="scan-beam" id="scan-beam"></div>
+              </div>
+              <p class="viewfinder-hint" id="viewfinder-hint">Ürünü çerçeveye hizala ve deklanşöre dokun</p>
+            </div>
+
+            <!-- Kamera Kapalı / İzin Bekleniyor Ekranı -->
+            <div class="camera-standby" id="camera-standby">
+              <div class="standby-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                  <circle cx="12" cy="13" r="4"/>
+                </svg>
+              </div>
+              <p class="standby-title" id="standby-title">Kamerayı başlat veya fotoğraf yükle</p>
+              <p class="standby-sub" id="standby-sub">Arka kamera otomatik seçilir. Masaüstünde fotoğraf sürükleyip bırakabilirsin.</p>
+              <div class="standby-buttons">
+                <button type="button" class="btn btn-primary" id="btn-start-camera">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                  Canlı Kamerayı Aç
+                </button>
+                <label class="btn btn-secondary file-btn" for="native-camera-input" id="lbl-native-camera">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+                  Telefon Kamerasıyla Çek
+                </label>
+                <input type="file" id="native-camera-input" accept="image/*" capture="environment" hidden />
+                <label class="btn btn-secondary file-btn" for="file-input">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                  Galeriden Seç
+                </label>
+                <input type="file" id="file-input" accept="image/*" hidden />
+              </div>
+              <p class="camera-hint-inline" id="camera-error-hint" hidden></p>
+            </div>
+
+            <!-- Mod Seçici (Fotoğraf / Barkod) -->
+            <div class="scanner-top-controls">
+              <div class="mode-switch" role="tablist" aria-label="Tarama modu">
+                <button type="button" class="mode-btn active" id="mode-photo" role="tab" aria-selected="true">Fotoğraf</button>
+                <button type="button" class="mode-btn" id="mode-barcode" role="tab" aria-selected="false">Barkod / QR</button>
+              </div>
+              <div class="camera-aux-controls" id="camera-aux-controls" hidden>
+                <button type="button" class="aux-btn" id="btn-torch" aria-label="Flaş aç/kapat" title="Flaş" hidden>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                </button>
+                <button type="button" class="aux-btn" id="btn-flip" aria-label="Kamera çevir" title="Ön/Arka Kamera">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5m4 0h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5"/><circle cx="12" cy="12" r="3"/><path d="m18 22-3-3 3-3M6 2l3 3-3 3"/></svg>
+                </button>
+                <button type="button" class="aux-btn" id="btn-stop-camera" aria-label="Kamerayı kapat" title="Kapat">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Alt Deklanşör Barı (Kamera aktifken görünür) -->
+            <div class="shutter-bar" id="shutter-bar" hidden>
+              <label class="shutter-side-btn" for="file-input-live" title="Galeriden seç">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+              </label>
+              <input type="file" id="file-input-live" accept="image/*" hidden />
+              <button type="button" class="shutter-btn" id="btn-shutter" aria-label="Fotoğraf çek ve fiyat ara">
+                <span class="shutter-core"></span>
+              </button>
+              <button type="button" class="shutter-side-btn" id="btn-barcode-quick" title="Barkod girişi">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5v14M7 5v14M11 5v14M15 5v14M19 5v14M21 5v14"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Manuel Arama / Barkod Kutusu -->
+          <form class="manual-search" id="manual-search-form" autocomplete="off">
+            <div class="search-field">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="text" id="manual-search-input" placeholder="Veya marka, model ya da barkod yaz (ör. Seiko SRPB41J1)" />
+            </div>
+            <button type="submit" class="btn btn-dark" id="btn-manual-search">Ara</button>
+          </form>
+
+          <!-- Hızlı Test Örnek Ürünler -->
+          <div class="samples-section">
+            <div class="section-head">
+              <h2>Hızlı dene — mağazadan örnek çekimler</h2>
+              <span class="section-meta">Tek dokunuşla analiz</span>
+            </div>
+            <div class="samples-grid" id="samples-grid">
+              <!-- JS dolduracak -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SEKME: ANALİZ & SONUÇ ==================== -->
+      <section class="tab-panel" id="panel-sonuc" aria-label="Fiyat Karşılaştırma Sonuçları">
+        <!-- Yükleniyor Durumu -->
+        <div class="analyzing-card" id="analyzing-card" hidden>
+          <div class="analyzing-thumb-wrap">
+            <img id="analyzing-thumb" alt="Analiz edilen fotoğraf" />
+            <div class="analyzing-sweep" aria-hidden="true"></div>
+          </div>
+          <div class="analyzing-info">
+            <h2 id="analyzing-title">Ürün analiz ediliyor...</h2>
+            <ol class="step-tracker" id="step-tracker">
+              <li class="step-item active" data-step="1">Görsel optimize ediliyor</li>
+              <li class="step-item" data-step="2">Marka, model ve barkod tanımlanıyor</li>
+              <li class="step-item" data-step="3">Türkiye mağazalarında en uygun fiyatlar aranıyor</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Gerçek Sonuç İçeriği -->
+        <div class="results-wrap" id="results-wrap" hidden>
+          <div class="results-topbar">
+            <button type="button" class="back-link" id="btn-back-scan">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              Yeni Tarama
+            </button>
+            <div class="results-actions">
+              <button type="button" class="btn btn-outline btn-sm" id="btn-fav-toggle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                <span id="fav-toggle-label">Favorile</span>
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-alarm-open">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span id="alarm-btn-label">Alarm Kur</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Mod Bildirim Şeridi -->
+          <div class="notice-bar" id="result-notice-bar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            <span id="result-notice-text"></span>
+            <button type="button" class="notice-action" id="btn-goto-settings">Ayarlar</button>
+          </div>
+
+          <!-- Ürün Kimlik Kartı -->
+          <div class="product-card">
+            <div class="product-thumb-box">
+              <img id="res-image" alt="Bulunan ürün" />
+            </div>
+            <div class="product-details">
+              <div class="product-meta-row">
+                <span class="badge-category" id="res-category">Saat</span>
+                <span class="badge-confidence" id="res-confidence">%96 Eşleşme</span>
+                <span class="badge-barcode" id="res-barcode" hidden>EAN: —</span>
+              </div>
+              <h2 class="product-title" id="res-title">—</h2>
+              <p class="product-brand-line" id="res-brand">—</p>
+              <div class="specs-row" id="res-specs"></div>
+              <div class="refine-row">
+                <button type="button" class="text-link" id="btn-edit-query">Yanlış ürün mü? Adını düzenle</button>
+              </div>
+              <form class="refine-form" id="refine-form" hidden>
+                <input type="text" id="refine-input" placeholder="Doğru marka/model adını yaz..." />
+                <button type="submit" class="btn btn-primary btn-sm">Yeniden Ara</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Fiyat Özeti & Mağaza Tasarruf Hesaplayıcı -->
+          <div class="summary-grid">
+            <div class="best-price-card">
+              <div class="best-price-label">İnternetteki en uygun fiyat</div>
+              <div class="best-price-value" id="res-best-price">—</div>
+              <div class="best-price-store" id="res-best-store">—</div>
+              <div class="range-bar-wrap">
+                <div class="range-track">
+                  <div class="range-fill" id="range-fill"></div>
+                </div>
+                <div class="range-labels">
+                  <span>En düşük <strong id="res-min-lbl">—</strong></span>
+                  <span>Ortalama <strong id="res-avg-lbl">—</strong></span>
+                  <span>En yüksek <strong id="res-max-lbl">—</strong></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="savings-card">
+              <div class="savings-head">
+                <h3>Mağaza fiyatıyla karşılaştır</h3>
+                <span class="savings-sub">Raftaki etiket fiyatını yaz</span>
+              </div>
+              <div class="store-price-input-wrap">
+                <span class="currency-prefix">₺</span>
+                <input type="number" id="store-price-input" inputmode="decimal" min="0" step="1" placeholder="Ör. 24500" aria-label="Mağaza etiket fiyatı" />
+                <button type="button" class="btn-clear-input" id="btn-clear-store-price" hidden aria-label="Temizle">×</button>
+              </div>
+              <div class="savings-result neutral" id="savings-result">
+                Mağaza etiket fiyatını girdiğinde online alışverişte ne kadar tasarruf edeceğini anında hesaplarız.
+              </div>
+            </div>
+          </div>
+
+          <!-- Canlı Web Karşılaştırma Kısayolları -->
+          <div class="quick-links-card">
+            <div class="section-head">
+              <h3>Gerçek sitelerde tek tıkla aç</h3>
+              <span class="section-meta" id="quick-query-preview"></span>
+            </div>
+            <div class="quick-links-row" id="quick-links-row">
+              <!-- JS dolduracak -->
+            </div>
+          </div>
+
+          <!-- Mağaza Listesi -->
+          <div class="offers-section">
+            <div class="offers-toolbar">
+              <h2>Mağaza teklifleri <span class="count-muted" id="offers-count">(0)</span></h2>
+              <div class="toolbar-controls">
+                <div class="filter-chips" role="group" aria-label="Filtreler">
+                  <button type="button" class="chip active" data-filter="all">Tümü</button>
+                  <button type="button" class="chip" data-filter="free">Ücretsiz Kargo</button>
+                  <button type="button" class="chip" data-filter="official">Yetkili Satıcı</button>
+                </div>
+                <select id="sort-select" class="sort-select" aria-label="Sıralama">
+                  <option value="price">En Ucuz</option>
+                  <option value="shipping">En Hızlı Kargo</option>
+                  <option value="rating">Satıcı Puanı</option>
+                </select>
+              </div>
+            </div>
+            <div class="offers-list" id="offers-list">
+              <!-- JS dolduracak -->
+            </div>
+          </div>
+
+          <!-- 30 Günlük Fiyat Seyri -->
+          <div class="chart-card">
+            <div class="section-head">
+              <div>
+                <h3>30 günlük fiyat seyri</h3>
+                <p class="chart-caption" id="chart-caption">Fiyat eğilimi analizi</p>
+              </div>
+              <span class="trend-pill" id="trend-pill"></span>
+            </div>
+            <div class="chart-container" id="price-chart"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SEKME 2: GEÇMİŞ ==================== -->
+      <section class="tab-panel" id="panel-gecmis" aria-label="Tarama Geçmişi">
+        <div class="page-head">
+          <div>
+            <h1>Tarama geçmişi</h1>
+            <p>Daha önce tarattığın ürünler ve kaydettiğin mağaza fiyatı karşılaştırmaları.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-clear-history">Tümünü Temizle</button>
+        </div>
+        <div class="saved-grid" id="history-list"></div>
+        <div class="empty-state" id="history-empty" hidden>
+          <p class="empty-title">Henüz tarama yok</p>
+          <p class="empty-sub">Bir ürünün fotoğrafını çekerek veya örnek ürünlerden birini seçerek ilk araştırmanı yap.</p>
+          <button type="button" class="btn btn-primary" data-goto="tara">Taramaya Git</button>
+        </div>
+      </section>
+
+      <!-- ==================== SEKME 3: FAVORİLER ==================== -->
+      <section class="tab-panel" id="panel-favoriler" aria-label="Favoriler ve Fiyat Alarmları">
+        <div class="page-head">
+          <div>
+            <h1>Favoriler ve alarmlar</h1>
+            <p>Takibe aldığın ürünler ve belirlediğin hedef fiyat uyarıları.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-check-alarms">Fiyatları Kontrol Et</button>
+        </div>
+        <div class="saved-grid" id="favorites-list"></div>
+        <div class="empty-state" id="favorites-empty" hidden>
+          <p class="empty-title">Favori ürünün henüz yok</p>
+          <p class="empty-sub">Sonuç ekranında "Favorile" veya "Alarm Kur" butonuna basarak ürünleri burada takip edebilirsin.</p>
+          <button type="button" class="btn btn-primary" data-goto="tara">Ürün Tara</button>
+        </div>
+      </section>
+
+      <!-- ==================== SEKME 4: AYARLAR ==================== -->
+      <section class="tab-panel" id="panel-ayarlar" aria-label="Ayarlar ve API Bağlantısı">
+        <div class="page-head">
+          <div>
+            <h1>Ayarlar ve bağlantı</h1>
+            <p>Canlı yapay zeka ürün tanıma ve Türkiye mağaza fiyat araması ayarları.</p>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <div class="settings-card">
+            <h3>Sunucu ve AI Durumu</h3>
+            <p class="settings-desc">Canlı analiz için sunucuda <code>GEMINI_API_KEY</code> tanımlı olması yeterlidir. İstersen sadece bu tarayıcıda test etmek için aşağıya anahtarını girebilirsin.</p>
+            <div class="status-rows">
+              <div class="status-row">
+                <span>Sunucu bağlantısı</span>
+                <strong id="set-server-status">Kontrol ediliyor...</strong>
+              </div>
+              <div class="status-row">
+                <span>Gemini Vision + Web Araması</span>
+                <strong id="set-gemini-status">—</strong>
+              </div>
+              <div class="status-row">
+                <span>SerpApi (Google Alışveriş TR)</span>
+                <strong id="set-serpapi-status">—</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <h3>Yerel Gemini API Anahtarı (İsteğe Bağlı)</h3>
+            <p class="settings-desc">Anahtarın sunucuya değil, yalnızca bu cihazın <code>localStorage</code> belleğine kaydedilir ve test amacıyla kullanılır.</p>
+            <div class="api-input-group">
+              <input type="password" id="gemini-key-input" placeholder="AIza..." autocomplete="off" />
+              <button type="button" class="btn btn-primary btn-sm" id="btn-save-api-key">Kaydet</button>
+            </div>
+            <div class="api-key-meta">
+              <span id="api-key-saved-note">Kayıtlı yerel anahtar yok</span>
+              <button type="button" class="text-link danger" id="btn-remove-api-key" hidden>Anahtarı sil</button>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <h3>Görünüm ve Tarama</h3>
+            <label class="setting-toggle">
+              <span>
+                <strong>Koyu tema</strong>
+                <small>Düşük ışıklı mağazalarda göz yormaz</small>
+              </span>
+              <input type="checkbox" id="toggle-dark-mode" />
+            </label>
+            <div class="setting-range">
+              <div class="range-head">
+                <strong>Fotoğraf sıkıştırma kalitesi</strong>
+                <span id="quality-value">80%</span>
+              </div>
+              <input type="range" id="quality-slider" min="50" max="95" step="5" value="80" />
+              <small>Düşük değer mobil internette daha hızlı yükler.</small>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <h3>Uygulama Verileri</h3>
+            <p class="settings-desc">Tüm tarama geçmişin ve fiyat alarmların cihazında yerel olarak saklanır.</p>
+            <div class="data-actions">
+              <button type="button" class="btn btn-outline btn-sm" id="btn-reset-demo">Örnek Verileri Yükle</button>
+              <button type="button" class="btn btn-outline btn-sm danger-btn" id="btn-wipe-all">Tüm Verileri Sil</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobil Alt Gezinti Çubuğu -->
+    <nav class="bottom-nav" aria-label="Mobil menü">
+      <button type="button" class="bnav-item active" data-tab="tara" id="bnav-tara">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span>Tara</span>
+      </button>
+      <button type="button" class="bnav-item" data-tab="gecmis" id="bnav-gecmis">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>Geçmiş</span>
+      </button>
+      <button type="button" class="bnav-item" data-tab="favoriler" id="bnav-favoriler">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span>Favoriler</span>
+      </button>
+      <button type="button" class="bnav-item" data-tab="ayarlar" id="bnav-ayarlar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Ayarlar</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Fiyat Alarmı Modalı -->
+  <div class="modal-backdrop" id="alarm-modal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="alarm-modal-title">
+      <div class="modal-head">
+        <h3 id="alarm-modal-title">Fiyat alarmı kur</h3>
+        <button type="button" class="icon-btn" id="btn-alarm-close" aria-label="Kapat">×</button>
+      </div>
+      <p class="modal-sub" id="alarm-product-name">—</p>
+      <p class="modal-current">Güncel en düşük fiyat: <strong id="alarm-current-price">—</strong></p>
+      <form id="alarm-form">
+        <label class="field-label" for="alarm-target-input">Hedef fiyat (₺)</label>
+        <div class="store-price-input-wrap">
+          <span class="currency-prefix">₺</span>
+          <input type="number" id="alarm-target-input" inputmode="decimal" min="1" step="1" required />
+        </div>
+        <div class="quick-discounts">
+          <button type="button" class="chip" data-pct="5">-%5</button>
+          <button type="button" class="chip" data-pct="10">-%10</button>
+          <button type="button" class="chip" data-pct="15">-%15</button>
+          <button type="button" class="chip" data-pct="20">-%20</button>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="btn-alarm-delete" hidden>Alarmı Kaldır</button>
+          <button type="submit" class="btn btn-primary">Alarmı Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Barkod Manuel Giriş Modalı -->
+  <div class="modal-backdrop" id="barcode-modal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="barcode-modal-title">
+      <div class="modal-head">
+        <h3 id="barcode-modal-title">Barkod / EAN numarası gir</h3>
+        <button type="button" class="icon-btn" id="btn-barcode-close" aria-label="Kapat">×</button>
+      </div>
+      <p class="modal-sub">Tarayıcın canlı barkod okumayı desteklemiyorsa veya etiket okunmuyorsa numarayı doğrudan yazabilirsin.</p>
+      <form id="barcode-form">
+        <input type="text" class="modal-text-input" id="barcode-input" inputmode="numeric" placeholder="Ör. 4954628212429" required />
+        <div class="quick-discounts">
+          <button type="button" class="chip" data-sample-ean="4954628212429">Seiko Saat EAN</button>
+          <button type="button" class="chip" data-sample-ean="4548736132566">Sony Kulaklık EAN</button>
+        </div>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary">Barkoddan Fiyat Bul</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bildirim Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
